@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💌</title>
+<style>
+/* ============================================================
+   FONTS & ROOT VARIABLES
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Lato:wght@300;400&family=Dancing+Script:wght@600;700&display=swap');
+
+:root {
+  --blush:       #f5c2cb;
+  --rose:        #e8889a;
+  --deep-rose:   #c75771;
+  --warm-cream:  #fdf6f0;
+  --glow-pink:   rgba(232, 136, 154, 0.55);
+  --overlay:     rgba(20, 5, 10, 0.48);
+  --white-soft:  rgba(255,255,255,0.88);
+  --text-dark:   #3a1a22;
+  --text-muted:  rgba(255,255,255,0.72);
+  --glass:       rgba(255,255,255,0.12);
+  --glass-border:rgba(255,255,255,0.25);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: #1a0810;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   UTILITY CLASSES
+   ============================================================ */
+.hidden   { display: none !important; }
+.fade-in  { animation: fadeIn 1.2s ease forwards; }
+.fade-out { animation: fadeOut 0.8s ease forwards; }
+
+@keyframes fadeIn  { from { opacity:0 } to { opacity:1 } }
+@keyframes fadeOut { from { opacity:1 } to { opacity:0 } }
+
+/* ============================================================
+   1. PASSWORD SCREEN
+   ============================================================ */
+#lock-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2d0a18 0%, #4a1528 50%, #2d0a18 100%);
+  transition: opacity 1s ease;
+}
+
+.lock-bg-blur {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(199,87,113,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 60%, rgba(245,194,203,0.2) 0%, transparent 50%);
+  filter: blur(0px);
+}
+
+.lock-card {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 28px;
+  padding: 52px 44px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
+  max-width: 400px; width: 90%;
+}
+
+.lock-icon {
+  font-size: 3rem;
+  animation: heartBeat 2s infinite;
+}
+
+@keyframes heartBeat {
+  0%,100% { transform: scale(1); }
+  14%      { transform: scale(1.13); }
+  28%      { transform: scale(1); }
+  42%      { transform: scale(1.1); }
+  70%      { transform: scale(1); }
+}
+
+.lock-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+  color: var(--blush);
+  text-align: center;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 24px rgba(245,194,203,0.5);
+}
+
+.lock-subtitle {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.lock-input-wrap {
+  position: relative; width: 100%;
+}
+
+.lock-input {
+  width: 100%;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 1rem;
+  color: #fff;
+  letter-spacing: 0.12em;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.lock-input::placeholder { color: rgba(255,255,255,0.35); letter-spacing: 0.1em; }
+.lock-input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(232,136,154,0.2), 0 0 28px rgba(232,136,154,0.15);
+}
+
+.lock-btn {
+  padding: 13px 40px;
+  background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+  border: none; border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.3s;
+  box-shadow: 0 4px 20px rgba(199,87,113,0.4);
+}
+
+.lock-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 32px rgba(199,87,113,0.65), 0 0 50px rgba(232,136,154,0.3);
+}
+
+.lock-btn:active { transform: scale(0.97); }
+
+.lock-error {
+  font-size: 0.82rem;
+  color: var(--blush);
+  text-align: center;
+  min-height: 1.2em;
+  opacity: 0;
+  transition: opacity 0.4s;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.05rem;
+}
+
+.lock-error.visible { opacity: 1; }
+
+/* ============================================================
+   2. BACKGROUND SLIDESHOW
+   ============================================================ */
+#bg-slideshow {
+  position: fixed; inset: 0; z-index: -2;
+}
+
+.bg-slide {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.bg-slide.active { opacity: 1; }
+
+/* Placeholder gradient backgrounds (replace with real images: bg1.jpg, bg2.jpg …) */
+.bg-slide:nth-child(1) { background: linear-gradient(135deg,#2d0a18,#7a1a36,#3d0f22); background-image: url('bg1.jpg'); }
+.bg-slide:nth-child(2) { background: linear-gradient(135deg,#1a0d1e,#4a1040,#200b15); background-image: url('bg2.jpg'); }
+.bg-slide:nth-child(3) { background: linear-gradient(135deg,#0e1020,#2a1040,#3d0f22); background-image: url('bg3.jpg'); }
+.bg-slide:nth-child(4) { background: linear-gradient(135deg,#1c0a14,#5a1232,#2d0a18); background-image: url('bg4.jpg'); }
+
+/* Dark overlay */
+#bg-overlay {
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--overlay);
+}
+
+/* ============================================================
+   3. FLOATING HEARTS
+   ============================================================ */
+#hearts-container {
+  position: fixed; inset: 0; z-index: 1;
+  pointer-events: none; overflow: hidden;
+}
+
+.heart-bubble {
+  position: absolute;
+  bottom: -60px;
+  color: rgba(245,194,203,0.65);
+  font-size: 1rem;
+  filter: blur(0.6px);
+  animation: floatUp linear infinite;
+  user-select: none;
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+}
+
+/* ============================================================
+   MAIN PAGE WRAPPER
+   ============================================================ */
+#main-page {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: none;
+  opacity: 0;
+}
+
+/* main-page visibility controlled via JS inline styles */
+
+/* ============================================================
+   SECTION BASE
+   ============================================================ */
+section {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 80px 24px 60px;
+  position: relative;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+#hero-section {
+  gap: 36px;
+  text-align: center;
+}
+
+/* 4. TYPING ANIMATION */
+.typing-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.typing-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 0 40px rgba(245,194,203,0.4);
+}
+
+.cursor {
+  display: inline-block;
+  width: 3px; height: 1em;
+  background: var(--rose);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 0.75s step-end infinite;
+  border-radius: 2px;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* 5. NAME SECTION */
+.name-glow {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  font-weight: 700;
+  color: var(--blush);
+  text-shadow:
+    0 0 20px rgba(245,194,203,0.7),
+    0 0 60px rgba(232,136,154,0.5),
+    0 0 100px rgba(199,87,113,0.3);
+  animation: namePulse 3s ease-in-out infinite, nameFloat 4s ease-in-out infinite;
+  cursor: pointer;
+  user-select: none;
+}
+
+@keyframes namePulse {
+  0%,100% { text-shadow: 0 0 20px rgba(245,194,203,0.7), 0 0 60px rgba(232,136,154,0.5), 0 0 100px rgba(199,87,113,0.3); }
+  50%      { text-shadow: 0 0 30px rgba(245,194,203,0.9), 0 0 80px rgba(232,136,154,0.75), 0 0 130px rgba(199,87,113,0.5); }
+}
+
+@keyframes nameFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* 6. COUNTDOWN */
+.countdown-wrap {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  justify-content: center;
+}
+
+.count-unit {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 18px 22px;
+  min-width: 80px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+
+.count-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  color: var(--blush);
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(245,194,203,0.5);
+}
+
+.count-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.count-note {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* 7. YES / NO BUTTONS */
+.btn-row {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-yes, .btn-no {
+  padding: 15px 44px;
+  border: none; border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 1rem; font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.3s;
+}
+
+.btn-yes {
+  background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+  color: #fff;
+  box-shadow: 0 4px 24px rgba(199,87,113,0.5);
+}
+
+.btn-yes:hover {
+  transform: scale(1.07);
+  box-shadow: 0 8px 40px rgba(199,87,113,0.75), 0 0 60px rgba(245,194,203,0.2);
+}
+
+.btn-no {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  backdrop-filter: blur(8px);
+  position: fixed; /* will be managed by JS */
+  position: relative;
+}
+
+.btn-no:hover { transform: scale(1.04); background: rgba(255,255,255,0.14); }
+
+.no-message {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.1rem;
+  color: var(--blush);
+  min-height: 1.4em;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.no-message.visible { opacity: 1; }
+
+/* ============================================================
+   8 & 9. LOVE PAGE (YES result)
+   ============================================================ */
+#love-page {
+  position: fixed; inset: 0; z-index: 500;
+  display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(135deg,#2d0a18,#4a1228,#1a0810);
+  text-align: center; padding: 40px 24px;
+  gap: 32px;
+}
+
+#love-page.show { display: flex; animation: fadeIn 1.2s ease forwards; }
+
+.love-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--blush);
+  text-shadow: 0 0 40px rgba(245,194,203,0.4);
+  max-width: 700px;
+  line-height: 1.5;
+}
+
+.love-gif {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--rose);
+  box-shadow: 0 0 50px rgba(232,136,154,0.5);
+  /* Replace src with actual GIF file */
+}
+
+.love-gif-placeholder {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,136,154,0.3),rgba(199,87,113,0.1));
+  border: 3px solid var(--rose);
+  box-shadow: 0 0 50px rgba(232,136,154,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  animation: heartBeat 2s infinite;
+}
+
+.btn-continue {
+  padding: 14px 40px;
+  background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+  border: none; border-radius: 50px;
+  color: #fff;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(199,87,113,0.5);
+  transition: transform 0.25s, box-shadow 0.3s;
+}
+
+.btn-continue:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 40px rgba(199,87,113,0.7);
+}
+
+/* ============================================================
+   MUSIC CONTROL BUTTON
+   ============================================================ */
+#music-btn {
+  position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+  width: 52px; height: 52px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  border-radius: 50%;
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.25s, box-shadow 0.3s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  color: var(--blush);
+}
+
+#music-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 24px rgba(232,136,154,0.45);
+}
+
+/* ============================================================
+   10. MEMORY TIMELINE
+   ============================================================ */
+#timeline-section {
+  padding: 100px 24px;
+  min-height: auto;
+  background: rgba(0,0,0,0.15);
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--blush);
+  text-align: center;
+  margin-bottom: 64px;
+  text-shadow: 0 0 30px rgba(245,194,203,0.3);
+}
+
+.timeline {
+  position: relative;
+  max-width: 680px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Vertical line */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--rose), transparent);
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 28px 0;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.timeline-item.revealed { opacity: 1; transform: translateY(0); }
+
+/* Alternate left / right */
+.timeline-item:nth-child(odd)  { flex-direction: row-reverse; text-align: right; }
+.timeline-item:nth-child(even) { flex-direction: row; text-align: left; }
+
+.timeline-dot {
+  width: 14px; height: 14px;
+  min-width: 14px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 14px rgba(232,136,154,0.7);
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  margin-top: 8px;
+}
+
+.timeline-content {
+  flex: 1;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  backdrop-filter: blur(10px);
+  max-width: calc(50% - 20px);
+}
+
+.timeline-date {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 6px;
+}
+
+.timeline-event {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.3rem;
+  color: var(--blush);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.timeline-emoji {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+  align-self: center;
+  position: absolute;
+  left: calc(50% + 18px);
+}
+
+.timeline-item:nth-child(odd) .timeline-emoji {
+  left: auto; right: calc(50% + 18px);
+}
+
+/* Mobile Timeline */
+@media (max-width: 600px) {
+  .timeline::before { left: 18px; }
+  .timeline-item,
+  .timeline-item:nth-child(odd) { flex-direction: column; text-align: left; }
+  .timeline-dot { left: 18px; }
+  .timeline-content { max-width: 100%; margin-left: 48px; }
+  .timeline-emoji,
+  .timeline-item:nth-child(odd) .timeline-emoji { position: relative; left: auto; right: auto; }
+}
+
+/* ============================================================
+   11. PHOTO GALLERY
+   ============================================================ */
+#gallery-section {
+  padding: 100px 24px;
+  min-height: auto;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.gallery-item {
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  position: relative;
+}
+
+.gallery-item:hover {
+  transform: scale(1.04);
+  box-shadow: 0 12px 40px rgba(199,87,113,0.4);
+}
+
+.gallery-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.gallery-item:hover img { transform: scale(1.08); }
+
+/* Placeholder for missing images */
+.gallery-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+  color: rgba(245,194,203,0.4);
+  flex-direction: column; gap: 8px;
+}
+
+.gallery-placeholder span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+}
+
+/* LIGHTBOX */
+#lightbox {
+  position: fixed; inset: 0; z-index: 8000;
+  background: rgba(0,0,0,0.92);
+  display: none;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.3s ease;
+}
+
+#lightbox.show { display: flex; }
+
+#lightbox img {
+  max-width: 90vw;
+  max-height: 88vh;
+  border-radius: 16px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.7);
+  object-fit: contain;
+}
+
+.lightbox-close {
+  position: absolute; top: 24px; right: 28px;
+  font-size: 2rem; color: rgba(255,255,255,0.7);
+  cursor: pointer; line-height: 1;
+  transition: color 0.2s;
+}
+
+.lightbox-close:hover { color: var(--rose); }
+
+/* ============================================================
+   12. EASTER EGG
+   ============================================================ */
+#easter-egg {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(30,5,15,0.94);
+  backdrop-filter: blur(10px);
+  display: none;
+}
+
+#easter-egg.show { display: flex; animation: fadeIn 0.6s ease; }
+
+.easter-content {
+  text-align: center; padding: 52px 44px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  max-width: 420px; width: 90%;
+}
+
+.easter-content p {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  color: var(--blush);
+  text-shadow: 0 0 30px rgba(245,194,203,0.5);
+  margin-bottom: 28px;
+}
+
+.btn-dismiss {
+  padding: 12px 36px;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  color: var(--text-muted);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.btn-dismiss:hover { border-color: var(--rose); color: var(--blush); }
+
+/* ============================================================
+   14. FINAL PROPOSAL SECTION
+   ============================================================ */
+#proposal-section {
+  padding: 100px 24px;
+  gap: 40px;
+  text-align: center;
+}
+
+.proposal-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 300;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 0 40px rgba(245,194,203,0.3);
+  animation: nameFloat 5s ease-in-out infinite;
+}
+
+.btn-final-yes {
+  padding: 18px 60px;
+  background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+  border: none; border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.7rem;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 32px rgba(199,87,113,0.6), 0 0 60px rgba(245,194,203,0.15);
+  transition: transform 0.3s, box-shadow 0.3s;
+  animation: namePulse 3s ease-in-out infinite;
+}
+
+.btn-final-yes:hover {
+  transform: scale(1.08);
+  box-shadow: 0 10px 50px rgba(199,87,113,0.8), 0 0 80px rgba(245,194,203,0.25);
+}
+
+.final-message {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--blush);
+  text-shadow: 0 0 40px rgba(245,194,203,0.5);
+  display: none;
+  animation: fadeIn 1.5s ease forwards;
+}
+
+/* ============================================================
+   8. CONFETTI
+   ============================================================ */
+#confetti-canvas {
+  position: fixed; inset: 0; z-index: 7000;
+  pointer-events: none;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1a0810; }
+::-webkit-scrollbar-thumb { background: var(--rose); border-radius: 3px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 480px) {
+  .count-unit { padding: 14px 14px; min-width: 64px; }
+  .count-num { font-size: 2rem; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .lock-card { padding: 36px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     AUDIO
+     ============================================================ -->
+<!-- Replace 'music.mp3' with your actual audio file -->
+<audio id="bg-music" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ============================================================
+     1. PASSWORD SCREEN
+     ============================================================ -->
+<div id="lock-screen">
+  <div class="lock-bg-blur"></div>
+  <div class="lock-card">
+    <div class="lock-icon">💌</div>
+    <h1 class="lock-title">Enter our little secret...</h1>
+    <p class="lock-subtitle">Password protected · For you only</p>
+    <div class="lock-input-wrap">
+      <input
+        type="password"
+        id="password-input"
+        class="lock-input"
+        placeholder="Type the password..."
+        autocomplete="off"
+      >
+    </div>
+    <button class="lock-btn" onclick="checkPassword()">Open ✦</button>
+    <p class="lock-error" id="lock-error">Hmm, that's not it... try again 🥺</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     FLOATING HEARTS
+     ============================================================ -->
+<div id="hearts-container"></div>
+
+<!-- ============================================================
+     2. BACKGROUND SLIDESHOW
+     ============================================================ -->
+<div id="bg-slideshow">
+  <!-- Add or replace background images below: bg1.jpg, bg2.jpg, ... -->
+  <div class="bg-slide active"></div>
+  <div class="bg-slide"></div>
+  <div class="bg-slide"></div>
+  <div class="bg-slide"></div>
+</div>
+<div id="bg-overlay"></div>
+
+<!-- ============================================================
+     MAIN PAGE
+     ============================================================ -->
+<div id="main-page">
+
+  <!-- ── HERO SECTION ── -->
+  <section id="hero-section">
+
+    <!-- 4. Typing Animation -->
+    <div class="typing-wrap">
+      <span class="typing-heading" id="typing-text"></span><span class="cursor" id="cursor"></span>
+    </div>
+
+    <!-- 5. Animated Name -->
+    <div class="name-glow" id="name-el" onclick="easterEggClick()">Krishna ❤️</div>
+
+    <!-- 6. Countdown Timer -->
+    <div>
+      <div class="countdown-wrap">
+        <div class="count-unit"><span class="count-num" id="cd-days">00</span><span class="count-label">Days</span></div>
+        <div class="count-unit"><span class="count-num" id="cd-hours">00</span><span class="count-label">Hours</span></div>
+        <div class="count-unit"><span class="count-num" id="cd-mins">00</span><span class="count-label">Minutes</span></div>
+        <div class="count-unit"><span class="count-num" id="cd-secs">00</span><span class="count-label">Seconds</span></div>
+      </div>
+      <p class="count-note" style="text-align:center;margin-top:14px;">until Valentine's Day 🌹</p>
+    </div>
+
+    <!-- 7. YES / NO Buttons -->
+    <div>
+      <div class="btn-row">
+        <button class="btn-yes" onclick="clickYes()">Yes 💕</button>
+        <button class="btn-no" id="btn-no" onclick="clickNo()">No 🙈</button>
+      </div>
+      <p class="no-message" id="no-msg">Oops 😜 That button isn't available today.</p>
+    </div>
+
+  </section>
+
+  <!-- ── 10. MEMORY TIMELINE ── -->
+  <section id="timeline-section">
+    <h2 class="section-title">Our Story ✦</h2>
+    <div class="timeline" id="timeline">
+
+      <!-- Milestone 1 — edit freely -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <p class="timeline-date">The beginning</p>
+          <p class="timeline-event">First Chat 💬</p>
+          <p class="timeline-desc">That one message that started everything. Neither of us knew what this would become.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+
+      <!-- Milestone 2 -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <p class="timeline-date">A little later</p>
+          <p class="timeline-event">First Laugh Together 😄</p>
+          <p class="timeline-desc">The moment I knew your laugh could make any day better. It still does.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+
+      <!-- Milestone 3 -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <p class="timeline-date">One of my favourites</p>
+          <p class="timeline-event">A Memory I Keep 🌙</p>
+          <p class="timeline-desc">Late night talks, shared silences — the kind you only have with one person.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+
+      <!-- Milestone 4 -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <p class="timeline-date">The moment I realised</p>
+          <p class="timeline-event">When I Fell ♥</p>
+          <p class="timeline-desc">It snuck up on me quietly. And then all at once.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+
+      <!-- Milestone 5 -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <p class="timeline-date">Today & always</p>
+          <p class="timeline-event">Right Now 🌹</p>
+          <p class="timeline-desc">This moment, this page, this feeling — I hope it says what words can't.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 11. PHOTO GALLERY ── -->
+  <section id="gallery-section">
+    <h2 class="section-title">Us, in frames 📷</h2>
+    <div class="gallery-grid" id="gallery-grid">
+      <!-- Replace src values with real photo files: photo1.jpg, photo2.jpg … -->
+      <!-- If file doesn't exist, placeholder is shown -->
+      <div class="gallery-item" onclick="openLightbox('photo1.jpg')">
+        <img src="photo1.jpg" alt="Memory 1" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">🌸<span>photo1.jpg</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('photo2.jpg')">
+        <img src="photo2.jpg" alt="Memory 2" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">💖<span>photo2.jpg</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('photo3.jpg')">
+        <img src="photo3.jpg" alt="Memory 3" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">🌹<span>photo3.jpg</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('photo4.jpg')">
+        <img src="photo4.jpg" alt="Memory 4" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">✨<span>photo4.jpg</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('photo5.jpg')">
+        <img src="photo5.jpg" alt="Memory 5" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">🎀<span>photo5.jpg</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('photo6.jpg')">
+        <img src="photo6.jpg" alt="Memory 6" onerror="this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">💌<span>photo6.jpg</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 14. FINAL PROPOSAL ── -->
+  <section id="proposal-section">
+    <p class="proposal-text">"Will you stay with me forever?"</p>
+    <button class="btn-final-yes" id="final-yes-btn" onclick="clickFinalYes()">Forever, yes 💍</button>
+    <p class="final-message" id="final-msg">Best decision ever 😌 ❤️</p>
+  </section>
+
+</div><!-- /main-page -->
+
+<!-- ============================================================
+     9. LOVE PAGE (after YES on hero)
+     ============================================================ -->
+<div id="love-page">
+  <h2 class="love-heading">"I love you more than words can ever explain ❤️"</h2>
+
+  <!-- Replace src with your actual animated GIF file (love.gif) -->
+  <img class="love-gif" src="love.gif" alt="Love"
+    onerror="this.style.display='none';document.getElementById('love-gif-fallback').style.display='flex'">
+  <div class="love-gif-placeholder" id="love-gif-fallback" style="display:none">💗</div>
+
+  <button class="btn-continue" onclick="leaveLovePage()">Continue ↓</button>
+</div>
+
+<!-- ============================================================
+     12. EASTER EGG OVERLAY
+     ============================================================ -->
+<div id="easter-egg">
+  <div class="easter-content">
+    <p>You're stuck with me forever 💍</p>
+    <p style="font-family:'Lato',sans-serif;font-size:0.8rem;color:rgba(255,255,255,0.4);margin-bottom:28px;letter-spacing:0.12em">
+      (you found the secret 🤍)
+    </p>
+    <button class="btn-dismiss" onclick="closeEasterEgg()">Close ✦</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     LIGHTBOX
+     ============================================================ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close" onclick="closeLightbox()">✕</span>
+  <img id="lightbox-img" src="" alt="Gallery photo">
+</div>
+
+<!-- ============================================================
+     CONFETTI CANVAS
+     ============================================================ -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ============================================================
+     MUSIC BUTTON
+     ============================================================ -->
+<button id="music-btn" onclick="toggleMusic()" title="Toggle music">🎵</button>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   CONFIGURATION — edit these easily
+   ============================================================ */
+const CONFIG = {
+  password:          "iloveyou",          // ← Change password here
+  typingText:        "Will you be my Valentine?",
+  countdownTarget:   new Date("2026-02-14T00:00:00"),
+  bgSlides:          4,                   // number of bg images (bg1.jpg … bgN.jpg)
+  bgInterval:        5000,               // ms between slide changes
+  heartCount:        18,                 // number of floating hearts
+  musicFile:         "music.mp3",        // ← your music file
+  loveGif:           "love.gif",         // ← your love GIF
+};
+
+/* ============================================================
+   ON LOAD
+   ============================================================ */
+window.addEventListener('load', () => {
+  spawnHearts();
+  startSlideshow();
+  startCountdown();
+  observeTimeline();
+  document.getElementById('password-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkPassword();
+  });
+});
+
+/* ============================================================
+   1. PASSWORD
+   ============================================================ */
+function checkPassword() {
+  const input = document.getElementById('password-input').value.trim();
+  const errEl = document.getElementById('lock-error');
+
+  if (input.toLowerCase() === CONFIG.password.toLowerCase()) {
+    errEl.classList.remove('visible');
+    const lock = document.getElementById('lock-screen');
+
+    // Step 1: fade out lock screen
+    lock.style.transition = 'opacity 1s ease';
+    lock.style.opacity = '0';
+    lock.style.pointerEvents = 'none';
+
+    setTimeout(() => {
+      lock.style.display = 'none';
+      const main = document.getElementById('main-page');
+
+      // Step 2: show element but keep transparent
+      main.style.display = 'block';
+      main.style.opacity = '0';
+      main.style.transition = 'none';
+
+      // Step 3: force reflow so browser registers opacity:0 before animating
+      void main.offsetHeight;
+
+      // Step 4: fade in
+      main.style.transition = 'opacity 1.4s ease';
+      main.style.opacity = '1';
+
+      startTyping();
+    }, 1050);
+
+  } else {
+    errEl.classList.add('visible');
+    const inp = document.getElementById('password-input');
+    inp.style.borderColor = 'rgba(232,136,154,0.8)';
+    inp.value = '';
+    setTimeout(() => {
+      inp.style.borderColor = '';
+      errEl.classList.remove('visible');
+    }, 2800);
+  }
+}
+
+/* ============================================================
+   2. BACKGROUND SLIDESHOW
+   ============================================================ */
+function startSlideshow() {
+  const slides = document.querySelectorAll('.bg-slide');
+  let current = 0;
+
+  setInterval(() => {
+    slides[current].classList.remove('active');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('active');
+  }, CONFIG.bgInterval);
+}
+
+/* ============================================================
+   3. FLOATING HEARTS
+   ============================================================ */
+function spawnHearts() {
+  const container = document.getElementById('hearts-container');
+  const symbols = ['♥','❤','💕','💗','💖','💘'];
+
+  for (let i = 0; i < CONFIG.heartCount; i++) {
+    const h = document.createElement('div');
+    h.classList.add('heart-bubble');
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+    const size  = 0.8 + Math.random() * 2;           // rem
+    const left  = Math.random() * 100;               // %
+    const dur   = 12 + Math.random() * 20;           // seconds
+    const delay = Math.random() * 20;                // seconds
+    const blur  = Math.random() * 1.2;               // px
+
+    h.style.cssText = `
+      font-size: ${size}rem;
+      left: ${left}%;
+      animation-duration: ${dur}s;
+      animation-delay: -${delay}s;
+      filter: blur(${blur}px);
+    `;
+    container.appendChild(h);
+  }
+}
+
+/* ============================================================
+   4. TYPING ANIMATION
+   ============================================================ */
+function startTyping() {
+  const el    = document.getElementById('typing-text');
+  const cur   = document.getElementById('cursor');
+  const text  = CONFIG.typingText;
+  let i = 0;
+  el.textContent = '';
+
+  const timer = setInterval(() => {
+    el.textContent += text[i];
+    i++;
+    if (i >= text.length) {
+      clearInterval(timer);
+      // Hide cursor blinking after typing done (keep it for aesthetics)
+      setTimeout(() => { cur.style.display = 'none'; }, 3500);
+    }
+  }, 60);
+}
+
+/* ============================================================
+   6. COUNTDOWN
+   ============================================================ */
+function startCountdown() {
+  function tick() {
+    const now  = new Date();
+    const diff = CONFIG.countdownTarget - now;
+
+    if (diff <= 0) {
+      document.getElementById('cd-days').textContent  = '00';
+      document.getElementById('cd-hours').textContent = '00';
+      document.getElementById('cd-mins').textContent  = '00';
+      document.getElementById('cd-secs').textContent  = '00';
+      return;
+    }
+
+    const days  = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins  = Math.floor((diff % 3600000) / 60000);
+    const secs  = Math.floor((diff % 60000) / 1000);
+
+    document.getElementById('cd-days').textContent  = String(days).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('cd-mins').textContent  = String(mins).padStart(2,'0');
+    document.getElementById('cd-secs').textContent  = String(secs).padStart(2,'0');
+  }
+
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ============================================================
+   7. YES / NO BUTTONS
+   ============================================================ */
+function clickYes() {
+  // 8. Confetti burst
+  launchConfetti();
+  // 9. Show love page
+  setTimeout(() => {
+    const lp = document.getElementById('love-page');
+    lp.classList.add('show');
+    tryPlayMusic();
+  }, 500);
+}
+
+let noClickCount = 0;
+function clickNo() {
+  noClickCount++;
+  const btn = document.getElementById('btn-no');
+  const msg = document.getElementById('no-msg');
+
+  // Move button to random position on screen
+  const maxX = window.innerWidth  - 120;
+  const maxY = window.innerHeight - 60;
+  const rx   = Math.random() * maxX;
+  const ry   = Math.random() * maxY;
+
+  btn.style.position = 'fixed';
+  btn.style.left     = rx + 'px';
+  btn.style.top      = ry + 'px';
+  btn.style.zIndex   = '100';
+
+  // Show message briefly
+  msg.classList.add('visible');
+  setTimeout(() => msg.classList.remove('visible'), 2200);
+}
+
+function leaveLovePage() {
+  const lp = document.getElementById('love-page');
+  lp.style.opacity = '0';
+  lp.style.transition = 'opacity 1s ease';
+  setTimeout(() => {
+    lp.style.display = 'none';
+    document.getElementById('timeline-section').scrollIntoView({ behavior:'smooth' });
+  }, 1000);
+}
+
+/* ============================================================
+   8. CONFETTI
+   ============================================================ */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.display = 'block';
+
+  const colors = ['#f5c2cb','#e8889a','#c75771','#ffb3c1','#ffd6e0','#ff8fa3','#fff0f3','#ffccd5'];
+  const pieces = [];
+  const count  = 160;
+
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x:     Math.random() * canvas.width,
+      y:     -Math.random() * canvas.height * 0.5,
+      r:     3 + Math.random() * 7,
+      d:     1 + Math.random() * 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt:  Math.random() * 10 - 5,
+      tiltAngle: 0,
+      tiltSpeed: 0.05 + Math.random() * 0.1,
+      alpha: 1,
+    });
+  }
+
+  let frame;
+  let elapsed = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    elapsed++;
+
+    pieces.forEach(p => {
+      p.tiltAngle += p.tiltSpeed;
+      p.y += p.d;
+      p.x += Math.sin(p.tiltAngle) * 1.2;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+      if (elapsed > 90) p.alpha -= 0.008;
+      if (p.alpha < 0) p.alpha = 0;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 4;
+      ctx.ellipse(p.x, p.y, p.r, p.r * 0.5, p.tilt * Math.PI / 180, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    if (elapsed < 220 || pieces.some(p => p.alpha > 0)) {
+      frame = requestAnimationFrame(draw);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'none';
+      cancelAnimationFrame(frame);
+    }
+  }
+
+  draw();
+}
+
+/* ============================================================
+   10. TIMELINE SCROLL REVEAL
+   ============================================================ */
+function observeTimeline() {
+  const items = document.querySelectorAll('.timeline-item');
+
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(i => i.classList.add('revealed'));
+    return;
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  items.forEach(i => obs.observe(i));
+}
+
+/* ============================================================
+   11. LIGHTBOX
+   ============================================================ */
+function openLightbox(src) {
+  const lb  = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  img.src = src;
+  lb.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeEasterEgg(); } });
+
+/* ============================================================
+   12. EASTER EGG
+   ============================================================ */
+let eggClicks = 0;
+let eggTimer;
+
+function easterEggClick() {
+  eggClicks++;
+  clearTimeout(eggTimer);
+  eggTimer = setTimeout(() => { eggClicks = 0; }, 2500);
+
+  if (eggClicks >= 5) {
+    eggClicks = 0;
+    document.getElementById('easter-egg').classList.add('show');
+    launchConfetti();
+  }
+}
+
+function closeEasterEgg() {
+  document.getElementById('easter-egg').classList.remove('show');
+}
+
+/* ============================================================
+   13. MUSIC CONTROL
+   ============================================================ */
+let musicPlaying = false;
+const audio = document.getElementById('bg-music');
+
+function tryPlayMusic() {
+  audio.play().then(() => {
+    musicPlaying = true;
+    document.getElementById('music-btn').textContent = '🔊';
+  }).catch(() => {
+    musicPlaying = false;
+  });
+}
+
+function toggleMusic() {
+  if (musicPlaying) {
+    audio.pause();
+    musicPlaying = false;
+    document.getElementById('music-btn').textContent = '🎵';
+  } else {
+    audio.play().then(() => {
+      musicPlaying = true;
+      document.getElementById('music-btn').textContent = '🔊';
+    });
+  }
+}
+
+/* ============================================================
+   14. FINAL PROPOSAL
+   ============================================================ */
+function clickFinalYes() {
+  launchConfetti();
+  launchConfetti(); // double burst!
+
+  const btn = document.getElementById('final-yes-btn');
+  btn.style.opacity = '0';
+  btn.style.transition = 'opacity 0.6s';
+  btn.style.pointerEvents = 'none';
+
+  setTimeout(() => {
+    btn.style.display = 'none';
+    const msg = document.getElementById('final-msg');
+    msg.style.display = 'block';
+  }, 700);
+
+  tryPlayMusic();
+}
+
+/* ============================================================
+   WINDOW RESIZE — refit NO button if needed
+   ============================================================ */
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
